@@ -1,151 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Portfolio | File & Web Server</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify-Style File Integration</title>
+    <style>
+        /* Spotify Color Palette */
+        :root {
+            --spotify-black: #121212;
+            --spotify-surface: #181818;
+            --spotify-card: #282828;
+            --spotify-green: #1DB954;
+            --text-main: #ffffff;
+            --text-sub: #b3b3b3;
+        }
 
-<style>
-body {
-    margin: 0;
-    font-family: 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-    color: white;
-}
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-header {
-    text-align: center;
-    padding: 40px 20px;
-}
+        body {
+            background-color: var(--spotify-black);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 30px;
+        }
 
-header h1 {
-    font-size: 40px; 
-    margin-bottom: 10px;
-}
+        /* Header Section based on your layout */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 1000px;
+        }
 
-header p {
-    opacity: 0.8;
-}
+        .info-badge {
+            display: inline-flex;
+            background-color: #1a1a1a;
+            color: #4285F4;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border: 1px solid #333;
+            margin-bottom: 15px;
+            gap: 8px;
+            align-items: center;
+        }
 
-.container {
-    max-width: 1000px;
-    margin: auto;
-    padding: 20px;
-}
+        .header h1 { font-size: 2.5rem; margin-bottom: 12px; font-weight: 800; letter-spacing: -1px; }
+        
+        .user-info {
+            display: inline-flex;
+            background: transparent;
+            font-size: 1rem;
+            color: var(--text-sub);
+            gap: 10px;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+        }
 
-.card {
-    background: rgba(255,255,255,0.08);
-    padding: 25px;
-    border-radius: 15px;
-    margin-bottom: 25px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-}
+        .user-info b { color: var(--spotify-green); }
 
-.profile {
-    text-align: center;
-}
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 25px;
+            width: 100%;
+            max-width: 1100px;
+            height: 500px;
+        }
 
-.profile img {
-    width: 150px;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 50%;
-    margin-bottom: 15px;
-    border: 3px solid #00eaff;
-}
+        /* Content Card Styles */
+        .content-card {
+            background-color: var(--spotify-surface);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+        }
 
-h2 {
-    border-bottom: 2px solid #00eaff;
-    padding-bottom: 5px;
-}
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
 
-.image-preview img {
-    width: 100%;
-    border-radius: 10px;
-    margin-top: 15px;
-}
+        .description {
+            color: var(--text-sub);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
 
-.button {
-    display: inline-block;
-    margin-top: 15px;
-    padding: 10px 20px;
-    background: #00eaff;
-    color: black;
-    text-decoration: none;
-    border-radius: 8px;
-    font-weight: bold;
-}
+        .file-list { display: flex; flex-direction: column; gap: 12px; }
 
-.button:hover {
-    background: #00bcd4;
-}
+        /* Spotify-style Row Item */
+        .file-item {
+            background-color: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
 
-.footer {
-    text-align: center;
-    padding: 20px;
-    opacity: 0.7;
-    font-size: 14px;
-}
-</style>
+        .file-item:hover {
+            background-color: rgba(255,255,255,0.1);
+            border-color: #444;
+        }
+
+        .file-info h4 { font-size: 0.95rem; margin-bottom: 4px; }
+        .file-info p { font-size: 0.75rem; color: var(--text-sub); }
+
+        .btn-preview {
+            background-color: var(--spotify-green);
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Preview Panel Styles */
+        #preview-panel {
+            background-color: #0c0c0c;
+            border-radius: 10px;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #282828;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #preview-img { 
+            max-width: 90%; 
+            max-height: 90%; 
+            border-radius: 8px; 
+            display: none; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+        
+        #preview-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+        }
+
+        .placeholder-text { 
+            text-align: center; 
+            color: #444; 
+        }
+
+        .placeholder-text i { font-size: 4rem; display: block; margin-bottom: 10px; opacity: 0.3; }
+    </style>
 </head>
-
 <body>
 
-<header>
-    <h1>🌐 My Portfolio</h1>
-    <p>File Server & Web Server Demonstration</p>
-</header>
-
-<div class="container">
-
-    <!-- PROFILE (GITHUB IMAGE - FIXED) -->
-    <div class="card profile">
-        <img src="https://raw.githubusercontent.com/lacatanjoshua-dev/Web/4a624e63eb3ac40a5a16b8298db618752e46523e/Gemini_Generated_Image_axq259axq259axq2.png">
-
-        <h2>JOSHUA S. LACATAN</h2>
-        <p><strong>Section:</strong> BSIT III-F1</p>
-        <p>
-            I am a student passionate about technology and web development/designing. 
-            This project demonstrates how web servers and file servers work together.
-        </p>
+    <div class="header">
+        <div class="info-badge">
+            <span>☁️</span> Hosting Demonstration Project
+        </div>
+        <h1>File Server & Web Server Integration</h1>
+        <div class="user-info">
+            🎓 <b>JHON EDELBERT ALOJADO</b> | BSIT 3-F1
+        </div>
     </div>
 
-    <!-- IMAGE FROM FILE SERVER (GITHUB RAW - FIXED) -->
-    <div class="card image-preview">
-        <h2>📷 Image from File Server</h2>
-        <p>This image is hosted on a file server and displayed here.</p>
+    <div class="dashboard-grid">
+        
+        <div class="content-card">
+            <div class="section-header">
+                <span style="color: #4285F4">📁</span> File Server
+            </div>
+            <p class="description">
+                <b>Google Drive • External Storage</b><br>
+                Ang mga files ay naka-host sa cloud at tinatawag gamit ang Public URLs.
+            </p>
 
-        <img src="https://raw.githubusercontent.com/lacatanjoshua-dev/Web/4a624e63eb3ac40a5a16b8298db618752e46523e/Gemini_Generated_Image_axq259axq259axq2.png">
+            <div class="file-list">
+                <div class="file-item" onclick="showImage()">
+                    <div class="file-info">
+                        <h4>Sample Image</h4>
+                        <p>JPEG/PNG Image File</p>
+                    </div>
+                    <button class="btn-preview">Preview</button>
+                </div>
+
+                <div class="file-item" onclick="showText()">
+                    <div class="file-info">
+                        <h4>Text File</h4>
+                        <p>Plain Text Document</p>
+                    </div>
+                    <button class="btn-preview">Preview</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <div class="section-header">
+                <span style="color: var(--spotify-green)">🌐</span> Web Server Output
+            </div>
+            <p class="description">
+                <b>GitHub Pages • Live Preview Panel</b><br>
+                Dito makikita ang output na nanggaling sa File Server.
+            </p>
+
+            <div id="preview-panel">
+                <div id="placeholder" class="placeholder-text">
+                    <i>📂</i>
+                    <p style="font-weight: bold; color: #666;">Select a file to preview</p>
+                    <p style="font-size: 0.8rem;">Click the preview button on the left</p>
+                </div>
+                
+                <img id="preview-img" src="" alt="Image Content">
+                
+                <iframe id="preview-frame" src=""></iframe>
+            </div>
+        </div>
     </div>
 
-    <!-- FILE LINK (GOOGLE DRIVE OK) -->
-    <div class="card">
-        <h2>📁 Access File</h2>
-        <p>Click below to open the file stored in the file server.</p>
+    <script>
+        // MGA LINKS MO GALING GOOGLE DRIVE
+        const IMAGE_LINK = "https://lh3.googleusercontent.com/d/1kpSblLAuouRW7iTyPBCvTp0AknMuxHXG";
+        const TEXT_LINK = "https://drive.google.com/file/d/10D-7DfLt3NL5IwQzfsSFEEWMogHMieEh/preview";
 
-        <a href="https://drive.google.com/file/d/10D-7DfLt3NL5IwQzfsSFEEWMogHMieEh/view?usp=sharing"
-           target="_blank"
-           class="button">
-           Open File
-        </a>
-    </div>
+        function hideAll() {
+            document.getElementById('placeholder').style.display = 'none';
+            document.getElementById('preview-img').style.display = 'none';
+            document.getElementById('preview-frame').style.display = 'none';
+        }
 
-    <!-- EXPLANATION -->
-    <div class="card">
-        <h2>📘 How It Works</h2>
-        <p>
-            This website is hosted on GitHub Pages (web server).  
-            The images are hosted on GitHub (file server).  
-            The file link is stored in Google Drive (cloud file server).
-        </p>
-    </div>
+        function showImage() {
+            hideAll();
+            const img = document.getElementById('preview-img');
+            img.src = IMAGE_LINK;
+            img.style.display = 'block';
+        }
 
-</div>
-
-<div class="footer">
-    <p>© 2026 | JOSHUA S. LACATAN</p>
-</div>
+        function showText() {
+            hideAll();
+            const frame = document.getElementById('preview-frame');
+            frame.src = TEXT_LINK;
+            frame.style.display = 'block';
+        }
+    </script>
 
 </body>
 </html>
